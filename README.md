@@ -4,7 +4,7 @@ Jupyter notebooks and Python helpers for participation in
 [CON²PHYS](https://mchini.github.io/con2phys/index.html), a project studying how
 analytical choices affect interpretations of a shared electrophysiology dataset.
 These notebooks document one participant's methods and draft answers for
-questions 1–3. Read the [participation instructions](https://mchini.github.io/con2phys/how_to_participate.html)
+questions 1–15. Read the [participation instructions](https://mchini.github.io/con2phys/how_to_participate.html)
 and [data specification](https://mchini.github.io/con2phys/data_structure.html)
 alongside the notebook methods.
 
@@ -22,17 +22,20 @@ con2phys/
 ├── notebooks/                       # Source notebooks; saved outputs cleared
 │   ├── 01_data_exploration.ipynb
 │   ├── 02_questions_1_3.ipynb
-│   └── 03_q3_reassessment.ipynb
+│   ├── 03_q3_reassessment.ipynb
+│   └── 04_questions_4_15.ipynb
 ├── src/                             # Reusable analysis and data-loading code
 │   ├── con2phys_data.py
 │   ├── con2phys_q123.py
-│   └── con2phys_q3_review.py
+│   ├── con2phys_q3_review.py
+│   └── con2phys_remaining.py
 ├── scripts/                         # Commands for launching and executing notebooks
 │   ├── start_notebook.sh
 │   └── execute_notebook.py
 ├── tests/                           # Numerical checks with known signals
 │   ├── test_q123.py
-│   └── test_q3_review.py
+│   ├── test_q3_review.py
+│   └── test_remaining.py
 ├── docs/
 │   └── CON2PHYS_MEMORY.md            # Project reference, decisions, and progress
 ├── py-files/                        # Local data directory or symlink; ignored
@@ -44,6 +47,7 @@ con2phys/
     ├── data-exploration/
     ├── q123/
     ├── q3-review/
+    ├── q4_15/
     ├── executed/
     └── jupyter/
 ```
@@ -138,7 +142,7 @@ conda activate con2phys
 bash scripts/start_notebook.sh
 ```
 
-The launcher opens the `notebooks/` file browser, showing all three notebooks,
+The launcher opens the `notebooks/` file browser, showing all source notebooks,
 and registers **Python (con2phys)** under the
 project-local `output/jupyter/` directory. It sets `JUPYTER_PATH` to find that
 kernel. Select **Python (con2phys)** when prompted. The launcher uses the existing
@@ -150,6 +154,7 @@ To open a particular notebook, give its path as the first argument:
 ```bash
 bash scripts/start_notebook.sh notebooks/02_questions_1_3.ipynb
 bash scripts/start_notebook.sh notebooks/03_q3_reassessment.ipynb
+bash scripts/start_notebook.sh notebooks/04_questions_4_15.ipynb
 ```
 
 Run one launch command at a time; other notebooks can also be opened through
@@ -169,6 +174,7 @@ Use **Restart Kernel and Run All Cells** to execute from a clean state.
 | [01: Data exploration](notebooks/01_data_exploration.ipynb) | Read the array and QC explanations; choose `MOUSE` (1–18) and `TRIAL_POSITION` (zero-based row position). Inspect trial timing and plots before analysis. Produces local inventory/QC tables and six figures. |
 | [02: Questions 1–3](notebooks/02_questions_1_3.ipynb) | Run all 18 mice for whole-record firing rates, 1–100 Hz LFP power, and provisional ripple candidates. Read the estimates, paired comparisons, examples, and sensitivity results. |
 | [03: Q3 reassessment](notebooks/03_q3_reassessment.ipynb) | Run notebook 02 first. This notebook screens its existing candidates with spectral, raw-cycle, and spatial checks, and includes discussion with ripple-paper citations. |
+| [04: Questions 4–15](notebooks/04_questions_4_15.ipynb) | Computes the remaining 12 questions, with exact wording, methods, bootstrap comparisons, controls, diagnostic plots, discussion, and citations. Runs independently of notebooks 01–03 using the same archives/cache. |
 
 Notebook 02 can run independently of notebook 01. Its setup includes
 `CFG = Settings()`, `MICE`, `N_BOOT`, and `EXAMPLE_MOUSE`. Keep the default
@@ -183,6 +189,14 @@ settings, package versions, and archive metadata. Notebook 03 reuses the first
 pass and stores its own review checkpoints under `output/q3-review/`.
 Changes to relevant inputs or methods can trigger recomputation.
 
+Notebook 04 uses `Settings()` from `src/con2phys_remaining.py` and all 18 mice by
+default. It covers count correlations, predictive connectivity, waveform classes,
+theta phase locking, a descriptive E/I proxy, baseline timescales, blocked trial
+decoding, dimensionality, graph modularity, and LFP permutation entropy.
+No additional packages are required. Its per-mouse checkpoints and results are
+under `output/q4_15/`. Keep the default settings for the documented run, and
+review its eligibility tables before comparing areas or trial segments.
+
 ### 7. Save a local executed review copy
 
 The tracked source notebooks have cleared outputs. To execute while preserving
@@ -191,6 +205,7 @@ that clean source, use the existing environment from the repository root:
 ```bash
 python scripts/execute_notebook.py notebooks/02_questions_1_3.ipynb --output output/executed/02_questions_1_3.ipynb --in-process
 python scripts/execute_notebook.py notebooks/03_q3_reassessment.ipynb --output output/executed/03_q3_reassessment.ipynb --in-process
+python scripts/execute_notebook.py notebooks/04_questions_4_15.ipynb --output output/executed/04_questions_4_15.ipynb --in-process
 ```
 
 `--in-process` runs sequentially with IPython and does not launch a separate
@@ -225,6 +240,14 @@ exclusions, uncertainty, citations, and outstanding decisions. The website's
 questionnaire give the submission wording. Confidence, prior experience, and
 expected-consensus ratings belong to the participant.
 
+Notebook 04's answers are conditional on its operational definitions. Q9 does
+not identify a biological synaptic E/I ratio. Q10 has only two mice with accepted
+fits in all three areas. Q12's eligible comparison includes 13 binary-C mice;
+all five mice with three observed classes fail the minimum class-count rule.
+Q7's primary Area 3 ranking is sensitive to the waveform cutoff. These limits
+are explained alongside the quantitative estimates rather than hidden in an
+answer table.
+
 No notebook sends results to the organizers. Follow the official
 [submission instructions](https://mchini.github.io/con2phys/submissions.html)
 to upload the completed questionnaire as one PDF with the online form.
@@ -237,6 +260,7 @@ to upload the completed questionnaire as one PDF with the online form.
 | `output/data-exploration/` | Notebook 01 tables, plots, and run metadata |
 | `output/q123/` | Notebook 02 checkpoints, estimates, candidate events, and plots |
 | `output/q3-review/` | Notebook 03 features, exposure, sensitivity tables, and plots |
+| `output/q4_15/` | Notebook 04 estimates, trial/unit audits, decoding and model diagnostics, figures, answer drafts, and provenance |
 | `output/executed/` | Notebooks containing local execution outputs |
 | `output/jupyter/` | Machine-specific kernel registration |
 
@@ -283,6 +307,7 @@ Before committing notebook edits, clear saved outputs:
 python -m jupyter nbconvert --clear-output --inplace notebooks/01_data_exploration.ipynb
 python -m jupyter nbconvert --clear-output --inplace notebooks/02_questions_1_3.ipynb
 python -m jupyter nbconvert --clear-output --inplace notebooks/03_q3_reassessment.ipynb
+python -m jupyter nbconvert --clear-output --inplace notebooks/04_questions_4_15.ipynb
 git status --short
 git diff --stat
 ```
