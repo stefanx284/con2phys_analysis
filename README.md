@@ -1,0 +1,166 @@
+# CON2PHYS analysis
+
+Jupyter notebooks and Python loaders for participation in
+[CON2PHYS](https://mchini.github.io/con2phys/index.html), a study of how analytical
+choices affect interpretations of a common electrophysiology dataset.
+
+This repository contains analysis source and documentation only. Dataset archives,
+extracted arrays, questionnaire PDFs, generated figures/tables, and notebook cell
+outputs are not published. Obtain data separately using the
+[participation instructions](https://mchini.github.io/con2phys/how_to_participate.html).
+
+## Files
+
+| Path | Purpose |
+| --- | --- |
+| `output/jupyter-notebook/01_data_exploration.ipynb` | Inventory, data structure, QC, and visualization |
+| `con2phys_data.py` | ZIP inventory, explicit unit mappings, and memory-mapped loading |
+| `start_notebook.sh` | Register a project-local kernel and launch JupyterLab |
+| `requirements.txt` | Validated direct dependency versions |
+| `CON2PHYS_MEMORY.md` | Project reference, decisions, and scientific caveats |
+| `AGENTS.md` | Context for coding assistants |
+
+## Use the existing con2phys environment
+
+The existing environment already has the required packages. Do not recreate it:
+
+```bash
+conda activate con2phys
+python -c "import sys; print(sys.executable)"
+python -c "import numpy, pandas, scipy, matplotlib, jupyterlab, ipykernel"
+```
+
+On the current machine its Python is
+`/home/svintila/conda-ws/envs/con2phys/bin/python` (Python 3.14.8).
+If dependencies are missing in another existing `con2phys` environment, install
+them from the repository root while that environment is active:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+For a different machine that has no such environment, create it once, then follow
+the same activation and dependency-installation steps:
+
+```bash
+conda create -n con2phys python=3.14.8 pip
+conda activate con2phys
+python -m pip install -r requirements.txt
+```
+
+The requirements pin direct packages, not every transitive dependency. Each
+notebook run records the scientific package versions actually used.
+
+## Provide the data locally
+
+The notebook expects `py-files/1.zip` through `py-files/18.zip` under the repository
+root. Keep the numeric directories inside the original archives unchanged.
+On this machine the existing dataset is `/mnt/live3/svintila/con2phys/py-files/`.
+From a new checkout, link it instead of copying or downloading it again:
+
+```bash
+ln -s /mnt/live3/svintila/con2phys/py-files py-files
+```
+
+Only run that command if `py-files` does not already exist. On another machine,
+replace the path with your own archive directory or put the archives directly
+in `py-files/`. The symlink/directory is ignored by Git.
+
+The full archive collection is about 30 GiB. The notebook surveys all mice using
+headers and small metadata, then caches only the selected mouse's numeric arrays
+(roughly 1–3 GB additional disk space). Original ZIPs remain unchanged.
+
+The organizers corrected mouse 12 LFP in v1.1 on 15 July 2026. Confirm its
+provenance before scientific use; archive timestamps alone do not prove version.
+
+## Launch and operate the notebook
+
+From the repository root:
+
+```bash
+conda activate con2phys
+bash start_notebook.sh
+```
+
+The launcher uses the existing environment, registers **Python (con2phys)** under
+the ignored `output/jupyter/` directory, and sets `JUPYTER_PATH` so JupyterLab can
+find that kernel. It does not install packages or create a Conda environment.
+
+1. Open `output/jupyter-notebook/01_data_exploration.ipynb` in JupyterLab.
+2. Select **Python (con2phys)** as the kernel.
+3. In the setup cell, choose `MOUSE` (1–18) and `TRIAL_POSITION` (zero-based CSV row position).
+4. Use **Restart Kernel and Run All Cells**. The first run extracts the selected
+   mouse; later runs reuse its cache.
+5. Read the structural-check table before interpreting the plots. When changing
+   the mouse or trial, restart and run all to avoid stale variables.
+
+The setup cell also defines `DATA_DIR`, `CACHE_DIR`, and `OUT_DIR`.
+`LFP_START_S = 0.0` is an explicit timing assumption, not independently verified
+metadata. Launch Jupyter inside the repository so automatic root discovery works.
+In VS Code, select the existing `con2phys` Python interpreter as the notebook kernel.
+
+### Remote server
+
+On the server:
+
+```bash
+bash start_notebook.sh --no-browser --ip=127.0.0.1 --port=8888
+```
+
+On your computer, replace `USER@SERVER` with your SSH login:
+
+```bash
+ssh -N -L 8888:127.0.0.1:8888 USER@SERVER
+```
+
+Open the localhost URL/token printed by Jupyter in your browser. If port 8888 is
+occupied, choose an unused port and update both commands.
+
+## Notebook contents and generated files
+
+The introductory notebook explains array layouts and spike-to-cluster-to-area
+mappings; checks trial timing, unit IDs, waveform alignment, and recording bounds;
+and plots recording sizes, behavioral labels, trial durations, a raster, waveform
+examples, LFP snippets, and illustrative spectra. Numeric arrays are read-only
+memory maps. It does not select questionnaire answers.
+
+| Local directory | Contents |
+| --- | --- |
+| `output/data-cache/<mouse>/` | Extracted numeric arrays |
+| `output/data-exploration/` | CSV summaries, QC, figures, and run metadata |
+| `output/jupyter/` | Machine-specific kernel registration |
+
+All three directories are ignored. Cache filenames include ZIP member CRC and
+size. Fresh extraction checks ZIP integrity; cache reuse checks size only. Remove
+a specific damaged cache file and rerun to regenerate it from the archive.
+
+## Commit analysis without data
+
+`.gitignore` excludes archives, signal arrays, questionnaire PDFs, generated
+output directories, and environment files. It cannot remove outputs embedded
+inside a tracked notebook. Before committing, clear all notebook outputs and save,
+or use:
+
+```bash
+python -m jupyter nbconvert --clear-output --inplace output/jupyter-notebook/01_data_exploration.ipynb
+git status --short
+git diff --stat
+```
+
+This removes saved cell results, not code or local generated figures/tables.
+Stage specific analysis files and review `git diff --cached` before committing.
+Do not force-add ignored datasets. No Git LFS setup is needed.
+
+## Validation and current caveats
+
+All 11 code cells ran sequentially with IPython in the existing `con2phys`
+environment; six figures were generated and the notebook schema was validated.
+The agent sandbox blocks Jupyter kernel sockets, so normal server startup was
+not validated there. The GitHub notebook has cleared outputs; run it locally to
+regenerate them.
+
+Mouse 1's final trial (CSV ID 407) has an outcome after its trial end; the notebook
+flags it without dropping it. C is locally encoded 0/1/2 despite the website's
+1–3 description; only five mice contain all three labels. LFP physical units and
+start offset remain unverified. LFP finiteness checks cover plotted snippets, not
+complete recordings. Example spectra are not whole-recording power estimates.

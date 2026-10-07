@@ -1,0 +1,148 @@
+# CON2PHYS project reference and working memory
+
+Researched: 2026-10-07. Workspace: `/mnt/live3/svintila/con2phys`.
+Purpose: persistent context for the user's participation and subsequent Jupyter notebook analyses. This is a dated reference, not a claim that every linked resource was accessible. No questionnaire answers have been computed.
+
+## Project purpose
+
+CON²PHYS expands to CONceptual CONsistency in ePHYS. It studies how scientists' interpretations and analytical implementations of electrophysiology concepts affect conclusions on a shared dataset. Participants receive deliberately underspecified questions and apply their usual methods. Different results are part of the object of study; most questions have no established ground-truth answer. Do not seek an expected winning area or reverse-engineer anatomical identities.
+
+Participation targets researchers with substantial systems neuroscience experience. The main pages estimate 30–50 hours. The current advertised submission deadline is **30 November 2026**; recheck before submission. [Project home](https://mchini.github.io/con2phys/index.html).
+
+## Participation and dataset version
+
+Download data and questionnaire, analyze using familiar tools and assumptions, complete the questionnaire, then submit it with the online form. Answer concepts for which the participant has prior experience; skipping others is acceptable. LLM assistance is permitted when part of normal practice, but the organizers may reject contributions lacking substantive intellectual input.
+
+The participation page identifies **v1.1, released 15 July 2026**, correcting **mouse 12 LFP**. Mouse 12 downloaded before that date must be replaced. It offers NumPy/MATLAB data (about 29 GB) and an updated NWB alternative on DANDI. IBL provides hosting; that does not establish the data as an IBL dataset. [Participation instructions](https://mchini.github.io/con2phys/how_to_participate.html).
+
+## Published data specification
+
+There are 18 mice, three simultaneously recorded anonymized areas, Neuropixels SUA/LFP, and minimally described behavior. The site reports 1,449 units, at least five per area per recording, and roughly 55–101 minutes per recording.
+
+Trial event times (`trial_start`, `stim_start`, `outcome`, `trial_end`) and spikes are in seconds, aligned to electrophysiology. Outcome denotes reward/punishment. A/B are binary; the site describes C as 1–3.
+
+`clusters` maps spikes to unit IDs; `brain_area` supplies IDs and corresponding area labels. Waveforms are unit-by-128, sampled at 30 kHz on each unit's best channel, ordered like the metadata. LFP is channel-by-time at 500 Hz, externally referenced and already preprocessed. Channels are contiguous within an area, not across areas, and run deepest to most superficial. The site mentions every other probe channel and 20 µm vertical site spacing; verify geometry before spatial calculations.
+
+The overview claims ≥20 LFP channels per area, whereas the detailed section says minimum 10. The latter matches local headers. Voltage units, exact preprocessing, and explicit LFP start offsets are not established here. [Data specification](https://mchini.github.io/con2phys/data_structure.html).
+
+## Local data: verified without extracting recordings
+
+The user confirmed the dataset is in this workspace. On 2026-10-07:
+
+- `questionnaire.pdf`: existing 18-page form; text read throughout, Q6 rendered to verify arrow directions and options. Preserve this blank original.
+- `py-files/1.zip` through `py-files/18.zip`: all present, about 30 GiB reported by `du -sh`.
+- Every archive has nine files under its numeric mouse directory: `brain_area.npy`, `clusters.npy`, `spikes.npy`, `waveforms.npy`, `lfp_1.npy`, `lfp_2.npy`, `lfp_3.npy`, `trial_data.csv`, `trial_data.xlsx`.
+- All waveform headers together contain 1,449 units. All LFP headers show 10–55 channels and durations of 54.6332–100.7727 minutes when dividing sample counts by 500 Hz. These checks establish header-level consistency, not full archive integrity or signal quality.
+- Mouse 12 members carry July 13–14, 2026 timestamps, consistent with the correction period. This is **not proof** of v1.1 provenance; no authoritative checksum/version comparison was available.
+- No extracted data directories, notebooks, or analysis code were found during this survey. No environment has been selected or installed.
+
+### Actual serialization and CSV details
+
+Headers for mice 1 and 12 show scalar object `brain_area.npy` files, not plain numeric area vectors. Non-executing inspection of mouse 1's pickle strings found `cluster_id` and `brain_area`; confirm the actual mapping when loading trusted metadata. Do not index area labels directly with arbitrary cluster IDs or assume IDs are consecutive or shared between mice. Loading object metadata will likely need `allow_pickle=True` and `.item()`; numeric arrays should not need pickle.
+
+For these two mice, spikes are one-dimensional float64 seconds, clusters one-dimensional int32, waveforms float32 with 128 samples per unit, and LFP float64. Do not assume every mouse has identical dtypes without inspection.
+
+| Mouse | Spike count | Waveform shape | LFP channels, areas 1/2/3 | LFP samples per channel |
+| --- | ---: | --- | --- | ---: |
+| 1 | 2,525,186 | (88, 128) | 28 / 25 / 47 | 1,675,486 |
+| 12 | 1,815,819 | (42, 128) | 35 / 42 / 43 | 2,446,964 |
+
+CSV files have a UTF-8 BOM and an unnamed leading index column. Actual fields are `variable_A`, `variable_B`, `variable_C`, `trial_start`, `stim_start`, `outcome`, `trial_end`. Prefer explicit UTF-8-SIG handling and recognition of the saved index column.
+
+Every mouse's CSV was inspected for trial count and observed behavioral labels:
+
+| Mouse | Trials | Observed C labels |
+| --- | ---: | --- |
+| 1 | 408 | 0, 2 |
+| 2 | 850 | 0, 2 |
+| 3 | 478 | 0, 2 |
+| 4 | 505 | 0, 2 |
+| 5 | 424 | 0, 2 |
+| 6 | 471 | 0, 2 |
+| 7 | 476 | 0, 1, 2 |
+| 8 | 663 | 0, 2 |
+| 9 | 580 | 0, 1, 2 |
+| 10 | 663 | 0, 2 |
+| 11 | 641 | 0, 2 |
+| 12 | 437 | 0, 2 |
+| 13 | 571 | 0, 2 |
+| 14 | 505 | 0, 1, 2 |
+| 15 | 458 | 0, 2 |
+| 16 | 626 | 0, 1, 2 |
+| 17 | 994 | 0, 1, 2 |
+| 18 | 623 | 0, 2 |
+
+A/B contain 0 and 1 in every mouse. **C contradicts the site's stated 1–3 coding**: local values are 0/1/2, with label 1 absent in 13 mice. Preserve observed labels; do not silently drop zeros or reinterpret them as missing values. Class semantics and imbalance still need inspection before decoding.
+
+## Questionnaire: all 15 questions
+
+The following is a working paraphrase of the user's local `questionnaire.pdf`, pages 1–15. Unless otherwise specified, options are area 1, area 2, area 3, or “Not enough data / no differences.” A blank/unanswered question is different from choosing that fourth option.
+
+| Q | Comparison / concept | Explicit constraints |
+| --- | --- | --- |
+| 1 | Area with lowest firing rate | Entire recording |
+| 2 | Area with highest broadband LFP power | 1–100 Hz; entire recording |
+| 3 | Area, if any, with highest ripple density | Hippocampal-type ripples associated with sharp wave-ripples; does not identify any area's anatomy |
+| 4 | Area with strongest pairwise spike-train interactions | 100 ms timescale |
+| 5 | Pair with strongest undirected functional connectivity | Options: 1↔2, 1↔3, 2↔3, or insufficient data/no differences |
+| 6 | Pair with strongest directed functional connectivity | Options specifically **1→2, 3→2, 3→1**, or insufficient data/no differences |
+| 7 | Area with highest density of putative fast-spiking interneurons | Waveform and/or spike-train features |
+| 8 | Area with strongest spike locking to its own LFP phase | 4–10 Hz |
+| 9 | Area with highest excitation/inhibition ratio | Strongest relative excitation |
+| 10 | Area with shortest intrinsic neuronal timescale | Baseline activity; baseline is not operationally defined |
+| 11 | Area with most information about A | Exclude inter-trial intervals; trial segment intentionally unspecified |
+| 12 | Trial segment from which C is best decoded | Options: trial_start→stim_start; stim_start→outcome; outcome→trial_end; or insufficient data/no differences |
+| 13 | Area with highest neural activity dimensionality | stim_start→outcome segments |
+| 14 | Area with lowest modularity | Entire recording |
+| 15 | Area with most complex neural signal | stim_start→trial_end segments |
+
+For questions without an explicit epoch above, do not invent a mandated epoch. For Q12, report segment comparisons even though the generic PDF table heading says “Brain Area.”
+
+## What to record for each answer
+
+The form requests one option, a mean/95% CI/units for each compared area, pair, or segment, and a brief reproducible methods explanation. Include exclusions, analytical/statistical steps, and supporting numbers; code snippets are encouraged. How estimates and intervals are computed remains the participant's choice and must be documented.
+
+Pages 16–18 separately ask for ratings from 1 to 10 for each question: confidence, prior experience with the methods, and expected agreement among participants. These are the participant's judgments; do not fabricate them from statistical outputs. The website describes short methods explanations of approximately 2–5 sentences. [Question guidance](https://mchini.github.io/con2phys/questions.html).
+
+## Submission and authorship
+
+Submit a single completed PDF with the online form: [submission instructions](https://mchini.github.io/con2phys/submissions.html), [linked Google form](https://forms.gle/kJb3FRELiZ5mYXRt9). The form's contents were not accessible during this survey; fields beyond the published instructions are unverified. Nothing has been submitted.
+
+Substantive contributions receive an opportunity for manuscript co-authorship; low-effort contributions can be rejected. Organizers state that project data/code will become public at publication. Participants retain their analytical code's ownership and permit organizers to inspect it to interpret results. Contact Mattia Chini for questions; the home page lists `mchini@uliege.be`. [Contribution terms](https://mchini.github.io/con2phys/contribution_and_manuscript.html).
+
+## Notebook preparation: recommendations, not organizer requirements
+
+The user plans to proceed with notebooks after this research. No methods have been selected yet. A useful first notebook should establish:
+
+1. Data version/provenance, available disk/RAM, Python environment, and safe extraction or per-mouse access. Preserve archives. Extracted numeric NPY files can be memory-mapped; compressed ZIP members cannot be treated as ordinary mmap arrays.
+2. Actual metadata keys, cluster-to-area mapping, waveform order, shapes/dtypes, spike ordering, finite values, recording support, and event alignment. Validate trial ordering/durations, overlaps, and missing values before creating masks.
+3. LFP timing and amplitude conventions. At 500 Hz the Nyquist frequency is 250 Hz; check feasibility and filtering carefully for ripple work. Do not claim volts or microvolts without evidence. Duration from array length does not by itself establish an absolute start timestamp.
+4. The participant's familiar concepts and preferred operational definitions. Record baseline definition, bin widths, filters, channel/unit criteria, normalization, event thresholds, aggregation, statistical units, CI method, and answer-selection rule.
+5. Appropriate treatment of nested observations: units/channels/trials belong to mice; avoid treating all as independent animal replicates. Specify whether mice or units receive equal weight and how simultaneous area comparisons are paired.
+6. For decoding/information analyses, record class counts, train/test separation, preprocessing fitted within training folds, shuffled-label or other baselines, and the treatment of unequal trial lengths and populations. C label availability differs by mouse.
+7. Reproducibility: executable cells in order, relative/configurable data paths, seeds, dependency versions, reusable functions, and saved small result tables. Keep primary choices distinct from sensitivity checks.
+
+Suggested per-question record: status; included mice/units/channels/trials; chosen metric and epoch; parameters; exclusions; estimates/CI/units; decision rule and selected option; methods text/code reference; limitations; participant-entered belief ratings.
+
+## Source coverage and remaining gaps
+
+Read the six core project pages linked above and all 18 pages of the local questionnaire. The local PDF's questions agree with the accessible online descriptions; a byte-level comparison with the currently hosted PDF was not performed.
+
+Additional official resource links discovered:
+
+- [Hosted questionnaire](https://mchini.github.io/con2phys/_downloads/1bfae9b9acb0765876a9e0a8264805f2/questionnaire.pdf).
+- [Starter code ZIP](https://mchini.github.io/con2phys/_downloads/0402b9238adda8dcca5329e2637bbab6/code-snippets.zip): web tool cannot read ZIP downloads; shell network DNS unavailable. Code contents not inspected or executed.
+- [Password-protected dataset host](https://quickshare.internationalbrainlab.org/s/ykT33XQBc668qgB/authenticate/showshare): inaccessible via browsing here; use participation page's Reveal control if access is needed. No password saved.
+- [NWB DANDI sandbox draft](https://sandbox.dandiarchive.org/dandiset/218201/draft): linked by organizers; contents not inspected.
+
+The site also links news, updates, a postdoctoral opportunity, and supporters; these are contextual, not analysis specifications. Pilot-study conclusions were not used to steer future answers. Site-wide search exposed no additional core analysis pages; sitemap/index requests failed. Do not describe inaccessible downloads/forms as reviewed.
+
+Memory organization follows [official AGENTS.md guidance](https://learn.chatgpt.com/docs/agent-configuration/agents-md): a small root `AGENTS.md` points to this detailed reference for project analysis.
+
+## Progress log
+
+- 2026-10-07: Website research and local questionnaire review completed; all 18 archive manifests, waveform/LFP headers, and CSV class sets inspected. Discrepancies and access limitations recorded. No bulk extraction, scientific estimates, notebook creation, or submission performed. Next step: data-loading/QC notebook and selection of the first question with the participant.
+- 2026-10-07: Created `output/jupyter-notebook/01_data_exploration.ipynb` (21 cells, 11 code cells, six embedded figures) and reusable `con2phys_data.py`. Surveyed all mice, loaded mouse 1 through read-only numeric memory maps, and produced trial timing/label plots, raster, normalized waveforms, LFP snippets, and illustrative spectra. About 1.3 GiB of mouse 1 numeric arrays cached in `output/data-cache/1/`; original ZIPs unchanged. Small tables, figures, and execution metadata saved in `output/data-exploration/`.
+- Installed NumPy, pandas, SciPy, Matplotlib, JupyterLab, ipykernel, nbformat, and nbclient into the user-requested `/home/svintila/conda-ws/envs/con2phys` (Python 3.14.8). Direct dependency versions are in `requirements.txt`. Kernel registration under the Conda prefix was read-only, so the `con2phys` kernel is registered under `output/jupyter/share/jupyter/`. `bash start_notebook.sh` sets JUPYTER_PATH and opens the notebook using this environment.
+- Validation: all cells executed sequentially in-process with IPython in `con2phys`; normal nbclient kernel launch was blocked by sandbox socket restrictions. Saved notebook schema validated and figures visually inspected. This is not a validation of JupyterLab server startup in the sandbox.
+- Mouse 1 QC: all listed structural checks passed except within-trial event ordering. Final trial, CSV ID 407, has trial_start=1862.877527, stim_start=1863.384843, outcome=3218.959539, trial_end=3179.024766 seconds. Outcome follows trial end. No rows removed; resolve its treatment before trial-based scientific analysis. LFP finiteness checks cover displayed snippets only. Time plots assume LFP sample zero corresponds to t=0; amplitude units remain unverified.

@@ -1,0 +1,28 @@
+# Raw data and questionnaire remain local.
+py-files/
+data/
+*.zip
+*.npy
+*.npz
+*.mat
+*.nwb
+*.h5
+*.hdf5
+*.pdf
+# Only notebook source is published from output/.
+output/*
+!output/jupyter-notebook/
+output/jupyter-notebook/*
+!output/jupyter-notebook/*.ipynb
+.venv/
+.conda/
+.env
+.env.*
+.aws/
+.codex/
+.agents/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+analysis-repo/
