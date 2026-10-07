@@ -138,7 +138,8 @@ conda activate con2phys
 bash scripts/start_notebook.sh
 ```
 
-The launcher opens notebook 01 and registers **Python (con2phys)** under the
+The launcher opens the `notebooks/` file browser, showing all three notebooks,
+and registers **Python (con2phys)** under the
 project-local `output/jupyter/` directory. It sets `JUPYTER_PATH` to find that
 kernel. Select **Python (con2phys)** when prompted. The launcher uses the existing
 environment and does not install packages. In VS Code, choose the same Conda
@@ -153,6 +154,11 @@ bash scripts/start_notebook.sh notebooks/03_q3_reassessment.ipynb
 
 Run one launch command at a time; other notebooks can also be opened through
 JupyterLab's file browser.
+
+On the original machine, the single launcher is
+`/mnt/live3/svintila/con2phys/analysis-repo/scripts/start_notebook.sh`.
+Run it from that checkout as shown above, or use its absolute path from any
+working directory. The obsolete launcher in the parent workspace was removed.
 
 ### 6. Run the analysis
 
