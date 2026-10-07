@@ -15,8 +15,10 @@ outputs are not published. Obtain data separately using the
 | --- | --- |
 | `output/jupyter-notebook/01_data_exploration.ipynb` | Inventory, data structure, QC, and visualization |
 | `output/jupyter-notebook/02_questions_1_3.ipynb` | Q1 firing rates, Q2 LFP power, and Q3 ripple candidates with cited methods |
+| `output/jupyter-notebook/03_q3_reassessment.ipynb` | Second-pass Q3 screening, sensitivity checks, waveform review, and cited discussion |
 | `con2phys_data.py` | ZIP inventory, explicit unit mappings, and memory-mapped loading |
 | `con2phys_q123.py` | Whole-record estimators, candidate detector, and paired mouse bootstrap |
+| `con2phys_q3_review.py` | Fixed-channel spectral/raw-cycle screening and area-event counting |
 | `tests/test_q123.py` | Numerical checks against synthetic known signals |
 | `scripts/execute_notebook.py` | Execute a notebook into a separate local review copy |
 | `start_notebook.sh` | Register a project-local kernel and launch JupyterLab |
@@ -176,12 +178,26 @@ memory maps. It does not select questionnaire answers.
 | `output/data-cache/<mouse>/` | Extracted numeric arrays |
 | `output/data-exploration/` | CSV summaries, QC, figures, and run metadata |
 | `output/q123/` | Per-mouse analysis checkpoints, estimates, candidate event lists, and plots |
+| `output/q3-review/` | Second-pass feature checkpoints, exposure, sensitivity tables, and figures |
 | `output/executed/` | Local review notebooks with outputs |
 | `output/jupyter/` | Machine-specific kernel registration |
 
 All these generated directories are ignored. Cache filenames include ZIP member CRC and
 size. Fresh extraction checks ZIP integrity; cache reuse checks size only. Remove
 a specific damaged cache file and rerun to regenerate it from the archive.
+
+Run notebook 02 before notebook 03: the latter screens the former's local 5-SD
+candidate lists rather than detecting independently. Open it with:
+
+```bash
+bash start_notebook.sh output/jupyter-notebook/03_q3_reassessment.ipynb
+```
+
+Notebook 03 was executed in the existing `con2phys` environment. Its stricter
+two-channel screen yielded no events; relaxing raw-cycle or spatial criteria
+conditionally ranks Area 1. This sensitivity does not validate biological SWRs.
+See its discussion and four ripple-paper citations before interpreting Q3.
+All-zero bootstrap intervals are not evidence of biological absence.
 
 ## Commit analysis without data
 
