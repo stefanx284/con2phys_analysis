@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 export JUPYTER_PATH="$PROJECT_DIR/output/jupyter/share/jupyter${JUPYTER_PATH:+:$JUPYTER_PATH}"
 cd "$PROJECT_DIR"
-NOTEBOOK_PATH="output/jupyter-notebook/01_data_exploration.ipynb"
+NOTEBOOK_PATH="notebooks/01_data_exploration.ipynb"
 if [[ "${1:-}" == *.ipynb ]]; then
     NOTEBOOK_PATH="$1"
     shift

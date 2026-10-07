@@ -9,11 +9,8 @@ data/
 *.h5
 *.hdf5
 *.pdf
-# Only notebook source is published from output/.
-output/*
-!output/jupyter-notebook/
-output/jupyter-notebook/*
-!output/jupyter-notebook/*.ipynb
+# Generated results, extracted caches, and executed review copies remain local.
+output/
 .venv/
 .conda/
 .env
