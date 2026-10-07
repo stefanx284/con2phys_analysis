@@ -1,5 +1,5 @@
 # Raw data and questionnaire remain local.
-py-files/
+py-files
 data/
 *.zip
 *.npy
