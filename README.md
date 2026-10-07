@@ -14,7 +14,11 @@ outputs are not published. Obtain data separately using the
 | Path | Purpose |
 | --- | --- |
 | `output/jupyter-notebook/01_data_exploration.ipynb` | Inventory, data structure, QC, and visualization |
+| `output/jupyter-notebook/02_questions_1_3.ipynb` | Q1 firing rates, Q2 LFP power, and Q3 ripple candidates with cited methods |
 | `con2phys_data.py` | ZIP inventory, explicit unit mappings, and memory-mapped loading |
+| `con2phys_q123.py` | Whole-record estimators, candidate detector, and paired mouse bootstrap |
+| `tests/test_q123.py` | Numerical checks against synthetic known signals |
+| `scripts/execute_notebook.py` | Execute a notebook into a separate local review copy |
 | `start_notebook.sh` | Register a project-local kernel and launch JupyterLab |
 | `requirements.txt` | Validated direct dependency versions |
 | `CON2PHYS_MEMORY.md` | Project reference, decisions, and scientific caveats |
@@ -99,6 +103,49 @@ The setup cell also defines `DATA_DIR`, `CACHE_DIR`, and `OUT_DIR`.
 metadata. Launch Jupyter inside the repository so automatic root discovery works.
 In VS Code, select the existing `con2phys` Python interpreter as the notebook kernel.
 
+### Questions 1–3 notebook
+
+Open the second notebook from JupyterLab's file browser, or launch it directly:
+
+```bash
+bash start_notebook.sh output/jupyter-notebook/02_questions_1_3.ipynb
+```
+
+It runs independently of notebook 01. The primary analysis uses all 18 mice;
+`CFG = Settings()` exposes its parameters, `N_BOOT` controls the bootstrap draws,
+and `EXAMPLE_MOUSE` controls the ripple-review examples. Read the methods before
+changing settings. The first complete run processes every channel and may take
+several minutes or longer, with about 33 GB of numeric cache. It reuses the same
+`output/data-cache/` as notebook 01 and checkpoints results per mouse under
+`output/q123/`. Matching completed mouse results are reused after an interrupted run.
+Changing settings, code, package versions, or input archive metadata triggers
+recomputation. Reducing `MICE` is useful for development but does not reproduce the
+full-cohort answers.
+
+Q1 and Q2 generate analysis-derived draft options. Q3 generates a **conditional
+ripple-candidate ranking**, event plots, and sensitivity results, with a conservative
+insufficient-evidence draft for biological ripples pending participant review. Subjective questionnaire ratings
+are not supplied. All questions and method sources are included in the notebook.
+No results are sent to the organizers.
+
+To execute without adding cell outputs to tracked source:
+
+```bash
+python scripts/execute_notebook.py output/jupyter-notebook/02_questions_1_3.ipynb --output output/executed/02_questions_1_3.ipynb --in-process
+```
+
+`--in-process` runs sequentially with IPython in the current `con2phys` environment
+and needs no kernel sockets. Omit it to use a registered `con2phys` Jupyter kernel
+through nbclient; when using the project-local registration, set
+`JUPYTER_PATH="$PWD/output/jupyter/share/jupyter"` for that command. The executed
+review copy is ignored by Git. Do not edit it as the source of record.
+
+Run the focused estimator checks from the repository root:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
 ### Remote server
 
 On the server:
@@ -128,9 +175,11 @@ memory maps. It does not select questionnaire answers.
 | --- | --- |
 | `output/data-cache/<mouse>/` | Extracted numeric arrays |
 | `output/data-exploration/` | CSV summaries, QC, figures, and run metadata |
+| `output/q123/` | Per-mouse analysis checkpoints, estimates, candidate event lists, and plots |
+| `output/executed/` | Local review notebooks with outputs |
 | `output/jupyter/` | Machine-specific kernel registration |
 
-All three directories are ignored. Cache filenames include ZIP member CRC and
+All these generated directories are ignored. Cache filenames include ZIP member CRC and
 size. Fresh extraction checks ZIP integrity; cache reuse checks size only. Remove
 a specific damaged cache file and rerun to regenerate it from the archive.
 
@@ -143,6 +192,7 @@ or use:
 
 ```bash
 python -m jupyter nbconvert --clear-output --inplace output/jupyter-notebook/01_data_exploration.ipynb
+python -m jupyter nbconvert --clear-output --inplace output/jupyter-notebook/02_questions_1_3.ipynb
 git status --short
 git diff --stat
 ```
@@ -153,7 +203,7 @@ Do not force-add ignored datasets. No Git LFS setup is needed.
 
 ## Validation and current caveats
 
-All 11 code cells ran sequentially with IPython in the existing `con2phys`
+All 11 code cells of notebook 01 ran sequentially with IPython in the existing `con2phys`
 environment; six figures were generated and the notebook schema was validated.
 The agent sandbox blocks Jupyter kernel sockets, so normal server startup was
 not validated there. The GitHub notebook has cleared outputs; run it locally to
@@ -162,5 +212,18 @@ regenerate them.
 Mouse 1's final trial (CSV ID 407) has an outcome after its trial end; the notebook
 flags it without dropping it. C is locally encoded 0/1/2 despite the website's
 1–3 description; only five mice contain all three labels. LFP physical units and
-start offset remain unverified. LFP finiteness checks cover plotted snippets, not
-complete recordings. Example spectra are not whole-recording power estimates.
+start offset remain unverified. In notebook 01, LFP finiteness checks cover plotted
+snippets and example spectra are not whole-recording power estimates.
+
+Notebook 02 completed all nine code cells across 18 mice, 1,449 units, and 1,862
+channels, producing seven figures. It checks every channel for finite values and
+computes whole-recording Q2 spectra. Five numerical tests passed. Q1 selects Area 2
+and Q2 Area 3 under the documented definitions. The primary Q3 candidate comparison
+does not establish a unique winner, and median-channel aggregation changes its
+choice. Its conservative draft is therefore insufficient evidence, not proof of
+equal biological ripple rates. See the notebook for the separate event-identity
+limitations and the local review copy under `output/executed/` for saved figures.
+
+Notebook 02 also found negative spike times in mouse 2 and one mouse 12 spike just
+past the nominal LFP endpoint. Whole-record firing rates retain all supplied spikes;
+absolute spike/LFP alignment must be resolved before subsequent time-locked analyses.
