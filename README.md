@@ -1,13 +1,199 @@
 # CON2PHYS analysis
 
-Jupyter notebooks and Python loaders for participation in
-[CON2PHYS](https://mchini.github.io/con2phys/index.html), a study of how analytical
-choices affect interpretations of a common electrophysiology dataset.
+This repository contains a reproducible Jupyter analysis for the
+[CON²PHYS project](https://mchini.github.io/con2phys/index.html). CON²PHYS asks
+neuroscientists to analyze the same electrophysiology dataset and answer
+deliberately open-ended questions using their own assumptions and methods. The
+project studies how those choices affect conclusions; this repository documents
+one participant's analysis, not an official or uniquely correct solution.
 
-This repository contains analysis source and documentation only. Dataset archives,
-extracted arrays, questionnaire PDFs, generated figures/tables, and notebook cell
-outputs are not published. Obtain data separately using the
-[participation instructions](https://mchini.github.io/con2phys/how_to_participate.html).
+The notebooks cover data inspection and visualization, draft estimates for
+questions 1–3, and a second exploratory look at ripple candidates. The project
+website is the authority for participation, data updates, the questionnaire, and
+submission. Start with its [project overview](https://mchini.github.io/con2phys/index.html)
+and [participation instructions](https://mchini.github.io/con2phys/how_to_participate.html).
+
+Only analysis code, notebooks without saved cell outputs, and documentation are
+kept in this GitHub repository. Dataset archives, extracted arrays, the blank or
+completed questionnaire, generated results, and executed review notebooks stay
+local and are excluded from Git.
+
+## Step-by-step setup
+
+### 1. Read the project instructions and obtain the data
+
+Read the [CON²PHYS overview](https://mchini.github.io/con2phys/index.html),
+[How to Participate](https://mchini.github.io/con2phys/how_to_participate.html),
+[Data Structure](https://mchini.github.io/con2phys/data_structure.html), and
+[Questions](https://mchini.github.io/con2phys/questions.html). Download the
+questionnaire and data using the links and access instructions on the project
+website; the data host may require the password shown there. The organizers
+provide NumPy/MATLAB data (about 29 GB) and an NWB alternative. These notebooks
+expect the NumPy archives: 18 ZIP files named `1.zip` through `18.zip`.
+
+Use the current dataset version. The project page identifies v1.1, released
+15 July 2026, which corrects mouse 12's LFP. If you downloaded before that date,
+replace mouse 12 with the updated archive before analyzing. Keep the archive
+contents and filenames intact. The dataset is not distributed through this
+GitHub repository.
+
+### 2. Clone the analysis repository
+
+Install Git and Conda (Miniconda or Miniforge are suitable), then clone this
+private repository using an account with access:
+
+```bash
+git clone https://github.com/stefanx284/con2phys.git
+cd con2phys
+```
+
+If GitHub access is not available, ask the repository owner to grant access.
+Keep the data in a separate directory if desired; the analysis repository does
+not need to contain copies of the archives.
+
+### 3. Prepare the `con2phys` Python environment
+
+On the original analysis machine, the existing Conda environment is named
+`con2phys`. Reuse it when available:
+
+```bash
+conda activate con2phys
+python --version
+python -c "import numpy, pandas, scipy, matplotlib, jupyterlab, ipykernel, nbformat, nbclient"
+```
+
+For a new machine without that environment, create it and install the repository's
+pinned direct dependencies:
+
+```bash
+conda create -n con2phys python=3.14.8 pip
+conda activate con2phys
+python -m pip install -r requirements.txt
+```
+
+If an existing `con2phys` environment is missing packages, activate it and run
+`python -m pip install -r requirements.txt` from the repository root. This file
+pins the direct packages used by the notebooks; transitive dependency versions
+are not fully locked. Check the notebook's recorded package versions when
+comparing results across machines.
+
+### 4. Put the data where the notebooks can find it
+
+The default data directory is `py-files/` inside the cloned repository, containing
+`1.zip` through `18.zip`. Either put the downloaded archives in that directory or
+link to an existing data directory. For example, if the archives are in
+`/data/con2phys/py-files/`:
+
+```bash
+ln -s /data/con2phys/py-files py-files
+```
+
+Run this from the repository root and only when `py-files` does not already exist.
+Replace `/data/con2phys/py-files/` with your actual path. Confirm that
+`py-files/1.zip` through `py-files/18.zip` are present before continuing. The
+`py-files` path is Git-ignored, so the data will not be committed.
+
+The compressed dataset is about 29–30 GB. Notebook 02 extracts numeric arrays
+into `output/data-cache/`; a full run needs roughly another 32–33 GB of disk
+space. Keep additional working space available for outputs and temporary files.
+The original ZIP files are read-only inputs and are not modified by the loaders.
+
+### 5. Start JupyterLab
+
+From the repository root, with `con2phys` active:
+
+```bash
+bash start_notebook.sh
+```
+
+The launcher registers a project-local **Python (con2phys)** kernel under the
+ignored `output/jupyter/` directory and opens notebook 01. It uses the active
+`con2phys` environment, or runs its Python through Conda if the environment is
+not currently active; it does not create an environment or install packages.
+Select **Python (con2phys)** in JupyterLab if asked to choose a kernel. In VS Code,
+select the Python interpreter from the same Conda environment.
+
+### 6. Run the notebooks in order
+
+Run cells from top to bottom, using **Restart Kernel and Run All Cells** for a
+clean execution. Read each notebook's method and caveat sections before
+interpreting its estimates.
+
+1. **`01_data_exploration.ipynb`** inventories the archives, explains the arrays,
+   checks data structure and trial timing, and plots example spikes, waveforms,
+   LFP, and spectra. In its setup cell, `MOUSE` selects the mouse (1–18) and
+   `TRIAL_POSITION` selects a zero-based row position in that mouse's trial
+   table. It initially extracts only the selected mouse's arrays. Inspect the
+   QC output before relying on the example plots.
+2. **`02_questions_1_3.ipynb`** calculates whole-record firing-rate estimates for
+   Q1, broadband LFP power for Q2, and provisional ripple-band candidate rates
+   for Q3 across all 18 mice. Its first full run may take several minutes or
+   longer and creates large local caches. You can run it directly with:
+
+   ```bash
+   bash start_notebook.sh output/jupyter-notebook/02_questions_1_3.ipynb
+   ```
+
+   Notebook 02 uses all mice by default. `CFG = Settings()` holds analysis
+   parameters, `N_BOOT` sets the number of paired bootstrap draws, and
+   `EXAMPLE_MOUSE` selects the illustrative Q3 event plots. A full run processes
+   all channels, uses about 32–33 GB of numeric cache, and saves per-mouse
+   checkpoints in `output/q123/`. Completed matching mice are reused after an
+   interrupted run. Changing code, settings, package versions, or archive
+   metadata triggers recomputation; reducing `MICE` is useful for development
+   but does not reproduce the full-cohort analysis.
+
+3. **`03_q3_reassessment.ipynb`** performs a second-stage screen of notebook 02's
+   Q3 candidates, compares sensitivity choices, and presents waveform examples
+   and discussion. Run notebook 02 first; notebook 03 reuses its local candidate
+   files. Open it with:
+
+   ```bash
+   bash start_notebook.sh output/jupyter-notebook/03_q3_reassessment.ipynb
+   ```
+
+The launch command accepts a notebook path as its first argument. When changing
+setup variables, restart the kernel and run all cells to avoid stale variables.
+The notebooks write results beneath `output/`, which is ignored by Git. Their
+tracked source files have cleared cell outputs; local results and figures appear
+when you execute them.
+
+To create a local executed review copy of notebook 02 without putting outputs in
+the tracked source notebook, run this from the repository root:
+
+```bash
+python scripts/execute_notebook.py output/jupyter-notebook/02_questions_1_3.ipynb --output output/executed/02_questions_1_3.ipynb --in-process
+```
+
+Use notebook 03's filename in both paths to execute that notebook the same way.
+The `--in-process` option runs sequentially with IPython in the active
+environment. Executed copies are local and Git-ignored; edit and commit the
+source notebooks instead.
+
+The notebooks produce draft estimates and analysis-derived options; they do not
+submit anything to CON2PHYS. Add your own judgments for questionnaire ratings.
+Before submission, follow the project's
+[submission instructions](https://mchini.github.io/con2phys/submissions.html),
+which request the completed questionnaire as a single PDF with the online form.
+
+## Analysis scope and interpretation
+
+The notebooks implement explicit operational definitions, exclusions, and
+mouse-level comparisons. Their values are analysis-derived drafts for this
+participant; questionnaire ratings such as confidence and prior experience must
+come from the participant. The notebooks do not submit responses to the project.
+
+Q3 requires particular care. The site asks about ripples associated with
+hippocampal sharp-wave ripples, but the recorded areas are anonymized and the
+available metadata do not establish hippocampal identity or layer. Notebook 02
+detects provisional band-limited candidates; notebook 03 applies additional
+spectral, raw-waveform, and channel-agreement checks. The stricter second pass
+found no events meeting every gate, while relaxed choices conditionally favor
+Area 1. These checks do not validate events as biological sharp-wave ripples.
+Read the notebooks' citations, sensitivity results, and limitations before
+using any Q3 ranking. The project deliberately emphasizes how analytical choices
+can change interpretations, as described on the
+[CON²PHYS project site](https://mchini.github.io/con2phys/index.html).
 
 ## Files
 
@@ -25,6 +211,58 @@ outputs are not published. Obtain data separately using the
 | `requirements.txt` | Validated direct dependency versions |
 | `CON2PHYS_MEMORY.md` | Project reference, decisions, and scientific caveats |
 | `AGENTS.md` | Context for coding assistants |
+
+## Where results are written
+
+All generated content is local and ignored by Git:
+
+| Directory | Contents |
+| --- | --- |
+| `output/data-cache/<mouse>/` | Extracted numeric arrays used by the loaders |
+| `output/data-exploration/` | Notebook 01 QC tables, plots, and run metadata |
+| `output/q123/` | Notebook 02 checkpoints, estimates, candidate events, and plots |
+| `output/q3-review/` | Notebook 03 features, exposure, sensitivity tables, and plots |
+| `output/executed/` | Local copies of notebooks containing their executed outputs |
+| `output/jupyter/` | Machine-specific Jupyter kernel registration |
+
+The cache names include the ZIP member CRC and byte size. On fresh extraction,
+the loader verifies the archive member; a reused cache is checked for size. If a
+cache appears damaged, remove only that specific extracted cache file and rerun
+the relevant notebook to recreate it from the unchanged ZIP.
+
+### Optional: run Jupyter on a remote machine
+
+On the machine holding the data, start Jupyter bound to its loopback address:
+
+```bash
+bash start_notebook.sh --no-browser --ip=127.0.0.1 --port=8888
+```
+
+On your local computer, forward the port over SSH (replace the example login):
+
+```bash
+ssh -N -L 8888:127.0.0.1:8888 USER@SERVER
+```
+
+Open the localhost URL and token printed by Jupyter. If port 8888 is already
+used, choose another port in both commands.
+
+## Commit analysis changes safely
+
+The repository ignores the dataset, questionnaire PDFs, generated output, and
+environment files. Notebook source files are tracked without saved outputs.
+Before committing notebook edits, clear outputs and review what Git will include:
+
+```bash
+python -m jupyter nbconvert --clear-output --inplace output/jupyter-notebook/01_data_exploration.ipynb
+python -m jupyter nbconvert --clear-output --inplace output/jupyter-notebook/02_questions_1_3.ipynb
+python -m jupyter nbconvert --clear-output --inplace output/jupyter-notebook/03_q3_reassessment.ipynb
+git status --short
+git diff --stat
+```
+
+Stage only the intended source and documentation files, then inspect the staged
+diff. Do not force-add ignored files. No Git LFS setup is required.
 
 ## Use the existing con2phys environment
 
