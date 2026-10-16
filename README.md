@@ -12,6 +12,13 @@ This private repository contains analysis source and documentation. Dataset
 archives, questionnaire PDFs, extracted arrays, generated figures and tables,
 and executed notebook outputs stay local.
 
+Each notebook is **self-contained**: every loading/analysis function it uses is
+defined directly in its own cells (commented throughout), immediately followed,
+where applicable, by a small assert-based sanity check against a synthetic
+signal. There is no shared `src/` module and no separate `tests/` suite —
+opening one notebook and running it top to bottom is enough; nothing else in
+the repository needs to be imported.
+
 ## Repository structure
 
 ```text
@@ -19,23 +26,14 @@ con2phys/
 ├── README.md                        # Setup, notebook workflow, and file guide
 ├── AGENTS.md                        # Instructions for coding assistants
 ├── requirements.txt                 # Pinned direct Python dependencies
-├── notebooks/                       # Source notebooks; saved outputs cleared
+├── notebooks/                       # Source notebooks; self-contained, saved outputs cleared
 │   ├── 01_data_exploration.ipynb
 │   ├── 02_questions_1_3.ipynb
 │   ├── 03_q3_reassessment.ipynb
 │   └── 04_questions_4_15.ipynb
-├── src/                             # Reusable analysis and data-loading code
-│   ├── con2phys_data.py
-│   ├── con2phys_q123.py
-│   ├── con2phys_q3_review.py
-│   └── con2phys_remaining.py
 ├── scripts/                         # Commands for launching and executing notebooks
 │   ├── start_notebook.sh
 │   └── execute_notebook.py
-├── tests/                           # Numerical checks with known signals
-│   ├── test_q123.py
-│   ├── test_q3_review.py
-│   └── test_remaining.py
 ├── docs/
 │   └── CON2PHYS_MEMORY.md            # Project reference, decisions, and progress
 ├── py-files/                        # Local data directory or symlink; ignored
@@ -52,13 +50,15 @@ con2phys/
     └── jupyter/
 ```
 
-`notebooks/` contains the files to open and edit. `src/` holds the shared
-implementation, and `docs/` holds the detailed project reference. `py-files/`
-and `output/` appear only after local setup or execution.
+`notebooks/` contains the files to open and edit, each one self-contained, and
+`docs/` holds the detailed project reference. `py-files/` and `output/` appear
+only after local setup or execution.
 
-The notebooks find the repository root and add `src/` to their import path.
-They do not require installing this repository as a Python package. Commands
-below assume a Bash shell and a working directory at the repository root.
+The notebooks find the repository root by locating `scripts/start_notebook.sh`
+upward from the current working directory. They do not require installing this
+repository as a Python package or importing anything beyond the standard
+library and the `con2phys` environment's packages. Commands below assume a
+Bash shell and a working directory at the repository root.
 
 ## Step-by-step setup
 
@@ -189,7 +189,7 @@ settings, package versions, and archive metadata. Notebook 03 reuses the first
 pass and stores its own review checkpoints under `output/q3-review/`.
 Changes to relevant inputs or methods can trigger recomputation.
 
-Notebook 04 uses `Settings()` from `src/con2phys_remaining.py` and all 18 mice by
+Notebook 04 uses its own inlined `Settings()` and all 18 mice by
 default. It covers count correlations, predictive connectivity, waveform classes,
 theta phase locking, a descriptive E/I proxy, baseline timescales, blocked trial
 decoding, dimensionality, graph modularity, and LFP permutation entropy.
@@ -292,14 +292,14 @@ Save any independent edits you want to retain before reloading.
 
 ## Checks and committing source
 
-Run the existing numerical checks from the repository root:
-
-```bash
-PYTHONPATH=src python -m unittest discover -s tests -v
-```
-
-These check numerical and counting mechanics with known signals; they do not
-validate the biological identity of ripple candidates.
+Each notebook carries its own numerical checks as inline cells, placed
+immediately after the function they check, asserting against a synthetic
+signal with a known expected result (e.g. a sine wave of known power, an
+injected spike train with a known correlation). Running a notebook top to
+bottom runs these checks as a side effect; a failed assertion stops execution
+at that cell instead of silently continuing. They check numerical and counting
+mechanics with known signals; they do not validate the biological identity of
+ripple candidates.
 
 Before committing notebook edits, clear saved outputs:
 
@@ -320,6 +320,9 @@ local. Do not force-add ignored files; no Git LFS setup is required.
 
 Run `git pull` after saving your own edits. Earlier versions stored notebooks
 under `output/jupyter-notebook/`, modules at the root, and the launcher as
-`start_notebook.sh`. Use `notebooks/`, `src/`, and
-`bash scripts/start_notebook.sh` with this layout. Existing `py-files/` links,
-numeric caches, analysis checkpoints, and local executed copies keep their paths.
+`start_notebook.sh`. A later layout kept shared code in `src/` with checks in
+`tests/`; that code is now inlined directly into each notebook (with the
+checks moved to assert-based cells alongside it), so `src/` and `tests/` no
+longer exist. Use `notebooks/` and `bash scripts/start_notebook.sh` with this
+layout. Existing `py-files/` links, numeric caches, analysis checkpoints, and
+local executed copies keep their paths.
