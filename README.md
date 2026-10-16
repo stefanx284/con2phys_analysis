@@ -26,11 +26,24 @@ con2phys/
 ├── README.md                        # Setup, notebook workflow, and file guide
 ├── AGENTS.md                        # Instructions for coding assistants
 ├── requirements.txt                 # Pinned direct Python dependencies
-├── notebooks/                       # Source notebooks; self-contained, saved outputs cleared
-│   ├── 01_data_exploration.ipynb
-│   ├── 02_questions_1_3.ipynb
-│   ├── 03_q3_reassessment.ipynb
-│   └── 04_questions_4_15.ipynb
+├── notebooks/
+│   ├── 01_data_exploration.ipynb    # Dataset-wide survey; self-contained
+│   └── questions/                   # One self-contained notebook per questionnaire item
+│       ├── q01_firing_rate.ipynb
+│       ├── q02_lfp_power.ipynb
+│       ├── q03_ripple_density.ipynb        # Two solutions in one notebook
+│       ├── q04_spike_interactions.ipynb
+│       ├── q05_functional_connectivity.ipynb
+│       ├── q06_directed_connectivity.ipynb
+│       ├── q07_fast_spiking_density.ipynb
+│       ├── q08_phase_locking.ipynb
+│       ├── q09_ei_ratio.ipynb
+│       ├── q10_intrinsic_timescale.ipynb
+│       ├── q11_decode_variable_a.ipynb
+│       ├── q12_decode_variable_c.ipynb
+│       ├── q13_dimensionality.ipynb
+│       ├── q14_modularity.ipynb
+│       └── q15_signal_complexity.ipynb
 ├── scripts/                         # Commands for launching and executing notebooks
 │   ├── start_notebook.sh
 │   └── execute_notebook.py
@@ -43,16 +56,16 @@ con2phys/
 └── output/                          # Generated locally; ignored
     ├── data-cache/
     ├── data-exploration/
-    ├── q123/
-    ├── q3-review/
-    ├── q4_15/
+    ├── q01/ ... q15/                # One checkpoint directory per question (q03 has solution1/ and solution2/)
     ├── executed/
     └── jupyter/
 ```
 
-`notebooks/` contains the files to open and edit, each one self-contained, and
-`docs/` holds the detailed project reference. `py-files/` and `output/` appear
-only after local setup or execution.
+`notebooks/01_data_exploration.ipynb` and each notebook under
+`notebooks/questions/` are self-contained and independently runnable; open
+and edit whichever one answers the question you're working on. `docs/` holds
+the detailed project reference. `py-files/` and `output/` appear only after
+local setup or execution.
 
 The notebooks find the repository root by locating `scripts/start_notebook.sh`
 upward from the current working directory. They do not require installing this
@@ -152,9 +165,8 @@ environment as the notebook kernel.
 To open a particular notebook, give its path as the first argument:
 
 ```bash
-bash scripts/start_notebook.sh notebooks/02_questions_1_3.ipynb
-bash scripts/start_notebook.sh notebooks/03_q3_reassessment.ipynb
-bash scripts/start_notebook.sh notebooks/04_questions_4_15.ipynb
+bash scripts/start_notebook.sh notebooks/questions/q01_firing_rate.ipynb
+bash scripts/start_notebook.sh notebooks/questions/q03_ripple_density.ipynb
 ```
 
 Run one launch command at a time; other notebooks can also be opened through
@@ -167,35 +179,50 @@ working directory. The obsolete launcher in the parent workspace was removed.
 
 ### 6. Run the analysis
 
-Use **Restart Kernel and Run All Cells** to execute from a clean state.
+Use **Restart Kernel and Run All Cells** to execute from a clean state. Every
+notebook runs independently of every other notebook (each reuses the shared
+`output/data-cache/` extraction, but re-derives any spike/trial setup it
+needs from the raw archives) and checkpoints per mouse under its own
+`output/qNN/` directory.
 
-| Notebook | What to do and what it produces |
-| --- | --- |
-| [01: Data exploration](notebooks/01_data_exploration.ipynb) | Read the array and QC explanations; choose `MOUSE` (1–18) and `TRIAL_POSITION` (zero-based row position). Inspect trial timing and plots before analysis. Produces local inventory/QC tables and six figures. |
-| [02: Questions 1–3](notebooks/02_questions_1_3.ipynb) | Run all 18 mice for whole-record firing rates, 1–100 Hz LFP power, and provisional ripple candidates. Read the estimates, paired comparisons, examples, and sensitivity results. |
-| [03: Q3 reassessment](notebooks/03_q3_reassessment.ipynb) | Run notebook 02 first. This notebook screens its existing candidates with spectral, raw-cycle, and spatial checks, and includes discussion with ripple-paper citations. |
-| [04: Questions 4–15](notebooks/04_questions_4_15.ipynb) | Computes the remaining 12 questions, with exact wording, methods, bootstrap comparisons, controls, diagnostic plots, discussion, and citations. Runs independently of notebooks 01–03 using the same archives/cache. |
+| Notebook | Question | What it produces |
+| --- | --- | --- |
+| [01: Data exploration](notebooks/01_data_exploration.ipynb) | — | Dataset-wide survey; choose `MOUSE`/`TRIAL_POSITION`, inspect trial timing, QC, and example plots. |
+| [questions/q01_firing_rate](notebooks/questions/q01_firing_rate.ipynb) | Q1 | Lowest whole-record unit firing rate. |
+| [questions/q02_lfp_power](notebooks/questions/q02_lfp_power.ipynb) | Q2 | Highest 1–100 Hz broadband LFP power. |
+| [questions/q03_ripple_density](notebooks/questions/q03_ripple_density.ipynb) | Q3 | **Two solutions**: a ripple-band envelope detector, and a second-stage multi-channel screen of its candidates, with a final comparison. |
+| [questions/q04_spike_interactions](notebooks/questions/q04_spike_interactions.ipynb) | Q4 | Strongest 100-ms pairwise spike-train interactions. |
+| [questions/q05_functional_connectivity](notebooks/questions/q05_functional_connectivity.ipynb) | Q5 | Strongest undirected (population-correlation) connectivity pair. |
+| [questions/q06_directed_connectivity](notebooks/questions/q06_directed_connectivity.ipynb) | Q6 | Strongest directed (Granger-style) connectivity direction. |
+| [questions/q07_fast_spiking_density](notebooks/questions/q07_fast_spiking_density.ipynb) | Q7 | Highest density of narrow-waveform (putative fast-spiking) units. |
+| [questions/q08_phase_locking](notebooks/questions/q08_phase_locking.ipynb) | Q8 | Strongest spike–LFP theta (4–10 Hz) phase locking. |
+| [questions/q09_ei_ratio](notebooks/questions/q09_ei_ratio.ipynb) | Q9 | Excitation/inhibition cell-count proxy (biological ratio not identifiable). |
+| [questions/q10_intrinsic_timescale](notebooks/questions/q10_intrinsic_timescale.ipynb) | Q10 | Shortest intrinsic timescale from baseline autocorrelation. |
+| [questions/q11_decode_variable_a](notebooks/questions/q11_decode_variable_a.ipynb) | Q11 | Most decodable information about variable A. |
+| [questions/q12_decode_variable_c](notebooks/questions/q12_decode_variable_c.ipynb) | Q12 | Trial segment that best decodes variable C. |
+| [questions/q13_dimensionality](notebooks/questions/q13_dimensionality.ipynb) | Q13 | Highest participation-ratio dimensionality (stimulus→outcome). |
+| [questions/q14_modularity](notebooks/questions/q14_modularity.ipynb) | Q14 | Lowest whole-record network modularity. |
+| [questions/q15_signal_complexity](notebooks/questions/q15_signal_complexity.ipynb) | Q15 | Highest LFP permutation entropy (stimulus→trial end). |
 
-Notebook 02 can run independently of notebook 01. Its setup includes
-`CFG = Settings()`, `MICE`, `N_BOOT`, and `EXAMPLE_MOUSE`. Keep the default
-full cohort and documented settings to reproduce the recorded analysis.
-Reducing the cohort is useful for development but changes the comparison.
-After changing setup variables, restart and run all cells to avoid stale state.
+Each question notebook defines its own `Settings` dataclass with just the
+parameters that question needs; keep the defaults and the full 18-mouse
+cohort to reproduce the recorded analysis. After changing a setting, restart
+and run all cells to avoid stale state.
 
-The first full run may take several minutes or longer, depending on disk and
-CPU speed. Notebook 02 checkpoints each mouse in `output/q123/` and reuses
-matching completed results after interruption. Its fingerprint includes code,
-settings, package versions, and archive metadata. Notebook 03 reuses the first
-pass and stores its own review checkpoints under `output/q3-review/`.
-Changes to relevant inputs or methods can trigger recomputation.
+The first full run of any notebook may take several minutes, depending on
+disk and CPU speed; each checkpoints per mouse and reuses matching completed
+results after interruption. A checkpoint's fingerprint includes that
+notebook's own settings, package versions, archive metadata, and a hash of
+the notebook's own saved file (since the analysis code lives in its cells,
+not a separate module) — so editing a notebook's code and resaving
+invalidates only that notebook's own checkpoints.
 
-Notebook 04 uses its own inlined `Settings()` and all 18 mice by
-default. It covers count correlations, predictive connectivity, waveform classes,
-theta phase locking, a descriptive E/I proxy, baseline timescales, blocked trial
-decoding, dimensionality, graph modularity, and LFP permutation entropy.
-No additional packages are required. Its per-mouse checkpoints and results are
-under `output/q4_15/`. Keep the default settings for the documented run, and
-review its eligibility tables before comparing areas or trial segments.
+Several notebooks draw reproducible matched-size unit subsamples via
+`np.random.default_rng(seed + mouse)` as their very first random operation
+(Q5, Q6, Q11, Q12, Q13, Q14); because they all start that same fresh stream
+at the same first operation, their matched subsamples — and so their
+reported figures — agree with each other even though each notebook computes
+them independently.
 
 ### 7. Save a local executed review copy
 
@@ -203,9 +230,11 @@ The tracked source notebooks have cleared outputs. To execute while preserving
 that clean source, use the existing environment from the repository root:
 
 ```bash
-python scripts/execute_notebook.py notebooks/02_questions_1_3.ipynb --output output/executed/02_questions_1_3.ipynb --in-process
-python scripts/execute_notebook.py notebooks/03_q3_reassessment.ipynb --output output/executed/03_q3_reassessment.ipynb --in-process
-python scripts/execute_notebook.py notebooks/04_questions_4_15.ipynb --output output/executed/04_questions_4_15.ipynb --in-process
+python scripts/execute_notebook.py notebooks/questions/q01_firing_rate.ipynb --output output/executed/questions/q01_firing_rate.ipynb --in-process
+# ... repeat for any other notebooks/questions/*.ipynb, or loop over all of them:
+for f in notebooks/questions/*.ipynb; do
+    python scripts/execute_notebook.py "$f" --output "output/executed/questions/$(basename "$f")" --in-process
+done
 ```
 
 `--in-process` runs sequentially with IPython and does not launch a separate
@@ -220,12 +249,13 @@ The recorded full-cohort definitions select Area 2 for the lowest firing rate
 (Q1) and Area 3 for the highest 1–100 Hz LFP power (Q2). These are conditional on
 the documented aggregation, recording support, and amplitude-scaling assumptions.
 
-Q3 remains a biological identification question. Notebook 02's primary candidate
+Q3 remains a biological identification question. Solution 1's primary candidate
 comparison has no unique winner; median-channel aggregation changes that choice.
-Notebook 03's strict two-channel screen has no qualifying events, while relaxed
+Solution 2's strict two-channel screen has no qualifying events, while relaxed
 raw-cycle or spatial requirements conditionally favor Area 1. Candidate rankings
 do not establish biological sharp-wave ripples, and all-zero bootstrap intervals
-do not establish biological absence. Read the event examples and cited discussion.
+do not establish biological absence. Read the event examples and cited discussion
+in `questions/q03_ripple_density.ipynb`.
 
 Known data issues include mouse 1's final trial having outcome after trial end,
 local C labels of 0/1/2 despite the website's 1–3 description, negative spike
@@ -240,13 +270,14 @@ exclusions, uncertainty, citations, and outstanding decisions. The website's
 questionnaire give the submission wording. Confidence, prior experience, and
 expected-consensus ratings belong to the participant.
 
-Notebook 04's answers are conditional on its operational definitions. Q9 does
-not identify a biological synaptic E/I ratio. Q10 has only two mice with accepted
-fits in all three areas. Q12's eligible comparison includes 13 binary-C mice;
-all five mice with three observed classes fail the minimum class-count rule.
-Q7's primary Area 3 ranking is sensitive to the waveform cutoff. These limits
-are explained alongside the quantitative estimates rather than hidden in an
-answer table.
+Questions 4-15's answers are conditional on each notebook's own operational
+definitions. Q9 does not identify a biological synaptic E/I ratio. Q10 has
+only two mice with accepted fits in all three areas. Q12's eligible
+comparison includes 13 binary-C mice; all five mice with three observed
+classes fail the minimum class-count rule. Q7's primary Area 3 ranking is
+sensitive to the waveform cutoff. These limits are explained alongside the
+quantitative estimates in each question's own notebook, rather than hidden
+in an answer table.
 
 No notebook sends results to the organizers. Follow the official
 [submission instructions](https://mchini.github.io/con2phys/submissions.html)
@@ -256,12 +287,10 @@ to upload the completed questionnaire as one PDF with the online form.
 
 | Directory | Contents |
 | --- | --- |
-| `output/data-cache/<mouse>/` | Extracted numeric arrays |
+| `output/data-cache/<mouse>/` | Extracted numeric arrays, shared by every notebook |
 | `output/data-exploration/` | Notebook 01 tables, plots, and run metadata |
-| `output/q123/` | Notebook 02 checkpoints, estimates, candidate events, and plots |
-| `output/q3-review/` | Notebook 03 features, exposure, sensitivity tables, and plots |
-| `output/q4_15/` | Notebook 04 estimates, trial/unit audits, decoding and model diagnostics, figures, answer drafts, and provenance |
-| `output/executed/` | Notebooks containing local execution outputs |
+| `output/q01/` ... `output/q15/` | Each question's own per-mouse checkpoints, estimates, figures, and `answer.csv`/`run_metadata.json` (`q03` has `solution1/` and `solution2/` subdirectories) |
+| `output/executed/questions/` | Executed review copies of the question notebooks |
 | `output/jupyter/` | Machine-specific kernel registration |
 
 Cache filenames include ZIP member CRC and size. Fresh extraction checks archive
@@ -304,10 +333,7 @@ ripple candidates.
 Before committing notebook edits, clear saved outputs:
 
 ```bash
-python -m jupyter nbconvert --clear-output --inplace notebooks/01_data_exploration.ipynb
-python -m jupyter nbconvert --clear-output --inplace notebooks/02_questions_1_3.ipynb
-python -m jupyter nbconvert --clear-output --inplace notebooks/03_q3_reassessment.ipynb
-python -m jupyter nbconvert --clear-output --inplace notebooks/04_questions_4_15.ipynb
+python -m jupyter nbconvert --clear-output --inplace notebooks/01_data_exploration.ipynb notebooks/questions/*.ipynb
 git status --short
 git diff --stat
 ```
@@ -323,6 +349,14 @@ under `output/jupyter-notebook/`, modules at the root, and the launcher as
 `start_notebook.sh`. A later layout kept shared code in `src/` with checks in
 `tests/`; that code is now inlined directly into each notebook (with the
 checks moved to assert-based cells alongside it), so `src/` and `tests/` no
-longer exist. Use `notebooks/` and `bash scripts/start_notebook.sh` with this
-layout. Existing `py-files/` links, numeric caches, analysis checkpoints, and
-local executed copies keep their paths.
+longer exist. A further layout combined Q1-3 in `notebooks/02_questions_1_3.ipynb`,
+a Q3 reassessment in `notebooks/03_q3_reassessment.ipynb`, and Q4-15 in
+`notebooks/04_questions_4_15.ipynb`; those three are now split into one
+notebook per question under `notebooks/questions/` (Q3's two attempts merged
+into one notebook as two labeled solutions), so checkpoints moved from
+`output/q123/`, `output/q3-review/`, and `output/q4_15/` to `output/q01/`
+through `output/q15/`. Use `notebooks/` and `bash scripts/start_notebook.sh`
+with this layout. Existing `py-files/` links and numeric caches under
+`output/data-cache/` keep their paths; old checkpoint/executed-copy
+directories from a previous layout are safe to delete once you've confirmed
+the new notebooks reproduce the results you need.
