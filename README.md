@@ -292,7 +292,9 @@ to upload the completed questionnaire as one PDF with the online form.
 `output/reports/` holds one Word document per notebook, tracked in git even though the rest
 of `output/` is ignored: `Q00_data_overview_and_structure.docx` (notebook 01: dataset, file
 structure, quality checks, repository layout) and `Q01_…` to `Q15_…` (each question’s concepts,
-step-by-step method, results and limitations; Q3 covers both solutions).
+step-by-step method, results and limitations; Q3 covers both solutions). `Q03_candidate_events_passing_all_checks.docx` shows the 21 Q3
+Solution 2 candidates that pass every single-channel check, one figure per event (regenerate the
+figures with `python scripts/q3_event_review.py`).
 
 ## Latest plots (tracked)
 
