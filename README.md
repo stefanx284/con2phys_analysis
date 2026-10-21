@@ -8,9 +8,10 @@ questions 1–15. Read the [participation instructions](https://mchini.github.io
 and [data specification](https://mchini.github.io/con2phys/data_structure.html)
 alongside the notebook methods.
 
-This private repository contains analysis source and documentation. Dataset
-archives, questionnaire PDFs, extracted arrays, generated figures and tables,
-and executed notebook outputs stay local.
+This private repository contains analysis source, documentation, and a
+curated copy of the latest result plots (`plots/`). Dataset archives,
+questionnaire PDFs, extracted arrays, generated tables, and executed notebook
+outputs stay local.
 
 Each notebook is **self-contained**: every loading/analysis function it uses is
 defined directly in its own cells (commented throughout), immediately followed,
@@ -44,9 +45,12 @@ con2phys/
 │       ├── q13_dimensionality.ipynb
 │       ├── q14_modularity.ipynb
 │       └── q15_signal_complexity.ipynb
+├── plots/                           # Latest result plots, tracked so they can be pulled on other devices
+│   └── <notebook>/...png            # one folder per notebook (q03 has solution1/ and solution2/)
 ├── scripts/                         # Commands for launching and executing notebooks
 │   ├── start_notebook.sh
-│   └── execute_notebook.py
+│   ├── execute_notebook.py
+│   └── collect_plots.py             # Copies latest plots from output/ into plots/
 ├── docs/
 │   └── CON2PHYS_MEMORY.md            # Project reference, decisions, and progress
 ├── py-files/                        # Local data directory or symlink; ignored
@@ -282,6 +286,19 @@ in an answer table.
 No notebook sends results to the organizers. Follow the official
 [submission instructions](https://mchini.github.io/con2phys/submissions.html)
 to upload the completed questionnaire as one PDF with the online form.
+
+## Latest plots (tracked)
+
+Generated plots are written under the ignored `output/` tree. To publish the
+latest ones to Git, run from the repository root after re-executing notebooks:
+
+```bash
+python scripts/collect_plots.py   # mirrors output/**/*.png into plots/<notebook>/
+git add plots && git commit -m "Update plots" && git push
+```
+
+The script replaces `plots/` with the current set (stale files are removed).
+Plots are small PNGs; no other generated files are tracked.
 
 ## Local generated files
 
