@@ -10,7 +10,8 @@ data/
 *.hdf5
 *.pdf
 # Generated results, extracted caches, and executed review copies remain local.
-output/
+output/*
+!output/reports/
 .venv/
 .conda/
 .env

@@ -287,6 +287,13 @@ No notebook sends results to the organizers. Follow the official
 [submission instructions](https://mchini.github.io/con2phys/submissions.html)
 to upload the completed questionnaire as one PDF with the online form.
 
+## Descriptive reports (tracked)
+
+`output/reports/` holds one Word document per notebook, tracked in git even though the rest
+of `output/` is ignored: `Q00_data_overview_and_structure.docx` (notebook 01: dataset, file
+structure, quality checks, repository layout) and `Q01_…` to `Q15_…` (each question’s concepts,
+step-by-step method, results and limitations; Q3 covers both solutions).
+
 ## Latest plots (tracked)
 
 Generated plots are written under the ignored `output/` tree. To publish the
