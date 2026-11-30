@@ -102,8 +102,8 @@ the selected mouse (roughly 1–3 GB). The original archives are preserved.
 Use a GitHub account with access to this private repository:
 
 ```bash
-git clone https://github.com/stefanx284/con2phys.git
-cd con2phys
+git clone https://github.com/stefanx284/con2phys_analysis.git
+cd con2phys_analysis
 ```
 
 Install Git and Conda if they are not available. If cloning reports that the
