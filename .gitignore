@@ -12,7 +12,6 @@ data/
 # Generated results, extracted caches, and executed review copies remain local.
 output/*
 !output/reports/
-!output/reports/*.pdf
 .venv/
 .conda/
 .env
